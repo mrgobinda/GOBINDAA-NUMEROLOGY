@@ -31,10 +31,20 @@ button{cursor:pointer;background:#6d28d9;font-weight:600}
 .bar{height:9px;background:#fff2;border-radius:9px;overflow:hidden;margin:8px 0}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,#22d3ee,#e879f9);animation:grow 1s}
 @keyframes grow{from{width:0}}
-.gold{border-color:#fcd34d;box-shadow:0 0 28px #fbbf2499}
-.silver{border-color:#a5f3fc;box-shadow:0 0 28px #67e8f999}
+.cards>.glass:nth-child(8n+1){background:linear-gradient(145deg,#8b5cf673,#8b5cf626);border-color:#8b5cf6}
+.cards>.glass:nth-child(8n+2){background:linear-gradient(145deg,#ec489973,#ec489926);border-color:#ec4899}
+.cards>.glass:nth-child(8n+3){background:linear-gradient(145deg,#0ea5e973,#0ea5e926);border-color:#0ea5e9}
+.cards>.glass:nth-child(8n+4){background:linear-gradient(145deg,#10b98173,#10b98126);border-color:#10b981}
+.cards>.glass:nth-child(8n+5){background:linear-gradient(145deg,#f9731673,#f9731626);border-color:#f97316}
+.cards>.glass:nth-child(8n+6){background:linear-gradient(145deg,#ef444473,#ef444426);border-color:#ef4444}
+.cards>.glass:nth-child(8n+7){background:linear-gradient(145deg,#6366f173,#6366f126);border-color:#6366f1}
+.cards>.glass:nth-child(8n+8){background:linear-gradient(145deg,#14b8a673,#14b8a626);border-color:#14b8a6}
+.cards>.glass.gold{background:linear-gradient(135deg,#b8860b,#ffe680 45%,#d4a017);border-color:#fff3b0;color:#231800}
+.cards>.glass.silver{background:linear-gradient(135deg,#9ca3af,#f8fafc 45%,#aab4c2);border-color:#fff;color:#111827}
+.cards>.gold.lit{box-shadow:0 0 34px #fbbf24}.cards>.silver.lit{box-shadow:0 0 34px #e2e8f0}
+.gold .bar,.silver .bar{background:#0003}.gold .bar i{background:#7a5200}.silver .bar i{background:#475569}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@media print{body{background:#fff;color:#000;animation:none}.orb,form,button,.sw{display:none}h1{color:#000}.glass{background:#fff;backdrop-filter:none;box-shadow:none;border:1px solid #999;opacity:1;break-inside:avoid}.t{border:1px solid #000}.bar{border:1px solid #999}.bar i{animation:none;background:#555}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{body{background:#fff;color:#000;animation:none}.orb,form,button,.sw{display:none}h1{color:#000}.glass{background:#fff!important;color:#000!important;backdrop-filter:none;box-shadow:none;border:1px solid #999;opacity:1;break-inside:avoid}.t{border:1px solid #000}.bar{border:1px solid #999}.bar i{animation:none;background:#555}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.cards>.gold{background:#fde68a!important}.cards>.silver{background:#e5e7eb!important}}
 </style></head><body>
 <div class="orb" style="background:#d946ef;top:-10%;left:-10%"></div><div class="orb" style="background:#06b6d4;top:30%;right:-10%"></div><div class="orb" style="background:#10b981;bottom:-10%;left:10%"></div><div class="orb" style="background:#f59e0b;bottom:0;right:20%"></div>
 <main><h1>Gobindaa's Numerology</h1>
@@ -46,15 +56,15 @@ button{cursor:pointer;background:#6d28d9;font-weight:600}
 <label>Gender<select id="gender"><option value="">Select</option><option>Male</option><option>Female</option></select></label>
 </div>
 <p id="err" role="alert"></p>
-<button>Generate Numerology Report</button> <button type="reset">Reset</button>
+<button>🔮 Generate Numerology Report</button> <button type="reset">🔄 Reset</button>
 </form>
 <div id="out" hidden>
-<h2>Lo Shu grid</h2>
+<h2>🔢 Lo Shu grid</h2>
 <label class="sw"><input type="checkbox" role="switch" id="tog"> Include Kua &amp; Name Numbers in Plane Activation</label>
 <p class="sw">Off: DOB, Driver, Conductor and Kua count. On: Name and Pet Name count too.</p>
 <div id="grid"></div><p id="legend" style="text-align:center"></p>
 <div id="report"></div>
-<p style="margin:20px 0"><button onclick="print()">Print / Save PDF Report</button></p>
+<p style="margin:20px 0"><button onclick="print()">🖨️ Print / Save PDF Report</button></p>
 <p>Numerology is a traditional belief system, offered for reflection, not as professional advice.</p>
 </div></main>
 <script>
@@ -118,17 +128,17 @@ $('grid').innerHTML=[4,9,2,3,5,7,8,1,6].map(n=>{const b=base.filter(x=>x==n).len
 return `<div class="glass cell ${count[n]?'on':''}" aria-label="Number ${n}, count ${count[n]}"><div class="num">${count[n]?String(n).repeat(count[n]):n}</div>${b?tag('DOB'):''}${drv==n?tag('D'):''}${con==n?tag('C'):''}${kua==n?tag('K'):''}${N==n?tag('N',off):''}${PN==n?tag('PN',off):''}</div>`}).join('');
 $('legend').innerHTML=['DOB','D','C','K','N',...(pet?['PN']:[])].map(t=>tag(t)).join('')+'<br>D driver, C conductor, K Kua, N name, PN pet name. Faded tags are not counted.';
 const nameCard=(h,c)=>{const n=red(c),a=rate(drv,n),b=rate(con,n);return card(`${h}: ${c} → ${n}`,`<p>${P[n][0]}: ${P[n][1]}.</p><p>With Driver ${drv}: <b>${a[0]}</b><br>With Conductor ${con}: <b>${b[0]}</b></p>`)};
-let h=sec('Core numbers',
-card(`Driver (Mulank): ${drv}`,`<p>Ruled by ${P[drv][0]}. Core traits: ${P[drv][1]}.</p>`)+
-card(`Conductor (Bhagyank): ${con}`,`<p>Ruled by ${P[con][0]}. It shows ${P[con][2]}.</p>`)+
-card(`Kua: ${kua}`,`<p>Lucky direction: ${kua==5?(S.g=='Male'?'North-East':'South-West'):DIR[kua]}. Support energy: ${P[kua][4]}, bringing ${P[kua][1]}.</p>`)+
-nameCard('Name number',nc)+(pc?nameCard('Pet name number',pc):''));
+let h=sec('✨ Core numbers',
+card(`🚗 Driver (Mulank): ${drv}`,`<p>Ruled by ${P[drv][0]}. Core traits: ${P[drv][1]}.</p>`)+
+card(`🧭 Conductor (Bhagyank): ${con}`,`<p>Ruled by ${P[con][0]}. It shows ${P[con][2]}.</p>`)+
+card(`👼 Kua: ${kua}`,`<p>Lucky direction: ${kua==5?(S.g=='Male'?'North-East':'South-West'):DIR[kua]}. Support energy: ${P[kua][4]}, bringing ${P[kua][1]}.</p>`)+
+nameCard('🔤 Name number',nc)+(pc?nameCard('🐾 Pet name number',pc):''));
 const r=rate(drv,con);
-h+=sec('Driver and Conductor compatibility',card(`${drv} and ${con}: ${r[0]}`,`<p>${P[drv][0]} and ${P[con][0]} ${r[1]}.</p><p>Life: your ${P[drv][1].split(',')[0]} meets ${P[con][2]}.</p><p>Career fit: ${P[con][3]}.</p>`));
-h+=sec('The 8 planes',PL.map(([t,d,...x],i)=>{const k=[...d].filter(n=>count[n]).length,pc=[0,33,66,100][k];
-return card(t+' ('+[...d].join('-')+')',`<p><b>${k==3?'Activated':k?'Partially Activated':'Not Activated'} (${pc}%)</b></p><div class="bar"><i style="width:${pc}%"></i></div><p>${[...d].map(n=>`${n} ${count[n]?'✓ present':'✗ missing'}`).join(', ')}</p><p>${x[3-k]}</p>`,k==3&&i>5?(i==6?'gold':'silver'):'')}).join(''));
+h+=sec('🤝 Driver and Conductor compatibility',card(`🤝 ${drv} and ${con}: ${r[0]}`,`<p>${P[drv][0]} and ${P[con][0]} ${r[1]}.</p><p>Life: your ${P[drv][1].split(',')[0]} meets ${P[con][2]}.</p><p>Career fit: ${P[con][3]}.</p>`));
+h+=sec('🔷 The 8 planes',PL.map(([t,d,...x],i)=>{const k=[...d].filter(n=>count[n]).length,pc=[0,33,66,100][k];
+return card(['🧠','❤️','🛠️','💭','💪','🏃','🥇','🥈'][i]+' '+t+' ('+[...d].join('-')+')',`<p><b>${['⭕','🌘','🌓','✅'][k]} ${k==3?'Activated':k?'Partially Activated':'Not Activated'} (${pc}%)</b></p><div class="bar"><i style="width:${pc}%"></i></div><p>${[...d].map(n=>`${n} ${count[n]?'✅ present':'❌ missing'}`).join(', ')}</p><p>${x[3-k]}</p>`,i>5?(i==6?'gold':'silver')+(k==3?' lit':''):'')}).join(''));
 const nums=[1,2,3,4,5,6,7,8,9],miss=nums.filter(n=>!count[n]),rep=nums.filter(n=>count[n]>1);
-h+=sec('Missing numbers',miss.map(n=>card(`${n}: ${P[n][4]}`,`<p>Impact: ${P[n][5]}.</p><p>Balance: ${P[n][6]}.</p>`)).join('')||card('None missing','<p>All nine numbers are present.</p>'));
-h+=sec('Repeated numbers',rep.map(n=>card(`${n} appears ${count[n]} times`,`<p>${P[n][5+Math.min(count[n],4)]}.</p>`)).join('')||card('No repeats','<p>No number appears more than once.</p>'));
+h+=sec('⚠️ Missing numbers',miss.map(n=>card(`${{Water:'💧',Wood:'🌳',Fire:'🔥',Earth:'⛰️',Metal:'⚙️'}[P[n][4]]} ${n}: ${P[n][4]}`,`<p>Impact: ${P[n][5]}.</p><p>Balance: ${P[n][6]}.</p>`)).join('')||card('None missing','<p>All nine numbers are present.</p>'));
+h+=sec('🔁 Repeated numbers',rep.map(n=>card(`🔁 ${n} appears ${count[n]} times`,`<p>${P[n][5+Math.min(count[n],4)]}.</p>`)).join('')||card('No repeats','<p>No number appears more than once.</p>'));
 $('report').innerHTML=`<p class="glass" style="margin-top:20px">Report for <b>${S.name}</b>${pet?' ('+pet+')':''}, born ${dob.value}</p>`+h}
 </script></body></html>
