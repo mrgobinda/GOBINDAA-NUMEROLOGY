@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gobindaa's Numerology</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.55 Outfit,sans-serif;color:#fff;background:linear-gradient(130deg,#0d0626,#2a0b4f,#06303d,#3b0a3a);background-size:300% 300%;animation:bg 20s ease infinite alternate;min-height:100vh;padding:20px}
+@keyframes bg{to{background-position:100% 100%}}
+.orb{position:fixed;width:40vmax;height:40vmax;border-radius:50%;filter:blur(90px);opacity:.3;z-index:-1;animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(12vw,10vh)}}
+main{max-width:1000px;margin:auto}
+h1{font:800 clamp(1.8rem,6vw,3.4rem)/1.2 Cinzel,serif;text-align:center;margin:20px 0;color:#ffe29a}
+h2{font:600 1.35rem Cinzel,serif;margin:30px 0 12px}
+.glass{background:rgba(255,255,255,.08);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:18px;box-shadow:0 10px 32px #0006;transition:transform .2s}
+.cards .glass:hover{transform:translateY(-3px)}
+.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+label{display:block;font-weight:600}
+input,select,button{font:inherit;border-radius:10px;border:1px solid #fff6;padding:10px;background:#0006;color:#fff}
+.cards input,.cards select{width:100%}
+option{color:#000}
+button{cursor:pointer;background:#6d28d9;font-weight:600}
+:focus-visible{outline:3px solid #67e8f9}
+#err{color:#ffc4c4;min-height:1.5em;margin:8px 0}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:480px;margin:12px auto}
+.cell{min-height:110px;text-align:center;padding:8px;opacity:.55}
+.cell.on{opacity:1;box-shadow:0 0 22px #c084fc88}
+.num{font:800 1.5rem Outfit;word-break:break-all}
+.t{display:inline-block;font:800 .72rem Outfit;color:#111;border-radius:20px;padding:1px 7px;margin:2px}
+.DOB{background:#fff}.D{background:#fbbf24}.C{background:#f472b6}.K{background:#34d399}.N{background:#67e8f9}.PN{background:#c4b5fd}
+.dim{opacity:.45}
+.bar{height:9px;background:#fff2;border-radius:9px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#22d3ee,#e879f9);animation:grow 1s}
+@keyframes grow{from{width:0}}
+.gold{border-color:#fcd34d;box-shadow:0 0 28px #fbbf2499}
+.silver{border-color:#a5f3fc;box-shadow:0 0 28px #67e8f999}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{body{background:#fff;color:#000;animation:none}.orb,form,button,.sw{display:none}h1{color:#000}.glass{background:#fff;backdrop-filter:none;box-shadow:none;border:1px solid #999;opacity:1;break-inside:avoid}.t{border:1px solid #000}.bar{border:1px solid #999}.bar i{animation:none;background:#555}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body>
+<div class="orb" style="background:#d946ef;top:-10%;left:-10%"></div><div class="orb" style="background:#06b6d4;top:30%;right:-10%"></div><div class="orb" style="background:#10b981;bottom:-10%;left:10%"></div><div class="orb" style="background:#f59e0b;bottom:0;right:20%"></div>
+<main><h1>Gobindaa's Numerology</h1>
+<form id="f" class="glass" novalidate>
+<div class="cards">
+<label>Full name<input id="name" autocomplete="name"></label>
+<label>Pet name (optional)<input id="pet"></label>
+<label for="dob">Date of birth (DD/MM/YYYY)<span style="display:flex;gap:6px"><input id="dob" inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY"><button type="button" id="pick" aria-label="Open calendar">📅</button></span><input type="date" id="cal" tabindex="-1" aria-hidden="true" style="width:1px;height:1px;opacity:0;padding:0;border:0"></label>
+<label>Gender<select id="gender"><option value="">Select</option><option>Male</option><option>Female</option></select></label>
+</div>
+<p id="err" role="alert"></p>
+<button>Generate Numerology Report</button> <button type="reset">Reset</button>
+</form>
+<div id="out" hidden>
+<h2>Lo Shu grid</h2>
+<label class="sw"><input type="checkbox" role="switch" id="tog"> Include Kua &amp; Name Numbers in Plane Activation</label>
+<p class="sw">Off: DOB, Driver, Conductor and Kua count. On: Name and Pet Name count too.</p>
+<div id="grid"></div><p id="legend" style="text-align:center"></p>
+<div id="report"></div>
+<p style="margin:20px 0"><button onclick="print()">Print / Save PDF Report</button></p>
+<p>Numerology is a traditional belief system, offered for reflection, not as professional advice.</p>
+</div></main>
+<script>
+const $=id=>document.getElementById(id);
+const red=n=>{while(n>9)n=[...String(n)].reduce((a,d)=>a+ +d,0);return n};
+const CH=['AIJQY','BKR','CGLS','DMT','EHNX','UVW','OZ','FP'];
+const chal=s=>[...s.toUpperCase()].reduce((a,c)=>a+CH.findIndex(g=>g.includes(c))+1,0);
+/* [planet, core traits, life path, work, element, missing impact, balancing, 2×, 3×, 4+×] */
+const P=[,
+['Sun','leadership, independence, ambition','a path of initiative and authority','management, government, founding ventures','Water','difficulty expressing yourself and starting things','speak up daily; offer water to the rising sun; keep a small water feature in the north','clear, balanced speaker','talkative, or struggles to voice inner feelings','may turn withdrawn or self-absorbed'],
+['Moon','sensitivity, cooperation, intuition','a path of partnership and diplomacy','counselling, arts, hospitality, teamwork','Earth','low patience and tact in relationships','practise listening; spend time near water; keep paired items in the south-west','strong intuition and empathy','highly sensitive and easily hurt','emotions can overwhelm judgement'],
+['Jupiter','wisdom, optimism, expression','a path of learning and guidance','teaching, law, finance, publishing','Wood','weak planning and self-belief','read and study regularly; keep healthy plants in the east','vivid imagination and creativity','imagination may drift from reality; plan concretely','restless thinking and overconfidence'],
+['Rahu','discipline, originality, practicality','a path of building through unusual routes','technology, research, operations','Wood','disorganisation and impatience with detail','use lists and routines; declutter; add greenery in the south-east','neat, methodical and practical','very hands-on; may over-organise','rigid or buried in physical work'],
+['Mercury','adaptability, communication, wit','a path of movement and exchange','sales, media, trade, travel','Earth','instability and hesitation in choices','keep a fixed daily anchor; keep the home centre open and tidy','determined, confident and persuasive','intense and impulsive; pause before acting','risk-taking and scattered energy'],
+['Venus','love, harmony, responsibility','a path of care, beauty and service','design, luxury, wellness, hospitality','Metal','trouble asking for or receiving support','nurture friendships; use metal wind chimes in the north-west','creative and devoted to home','protective and prone to worry','possessive or overburdened'],
+['Ketu','analysis, spirituality, depth','a path of inquiry and inner growth','research, healing, analytics, spiritual work','Metal','low follow-through on creative goals','finish one small creative task daily; keep metal objects in the west','learns deeply through experience','repeated hard lessons bring wisdom','may feel isolated; seek company'],
+['Saturn','discipline, endurance, justice','a path of patient, earned success','engineering, property, administration','Earth','careless money and time management','budget and keep records; place crystals in the north-east','sharp, detail-oriented judgement','restless; needs a steady focus','materialistic or stubborn'],
+['Mars','courage, energy, compassion','a path of action and humanitarian work','defence, sport, medicine, social causes','Fire','low drive or recognition','exercise regularly; light a lamp in the south','intelligent and idealistic','critical and quick-tempered','intense idealism that can cause conflict']];
+/* rows: Driver 1–9, columns: Conductor or Name 1–9 */
+const M=['FHHNHNNEH','HNHEFNFEE','HHFNFEFNH','FENNHHFEE','HFFFHHNNN','NNEFHHHFN','FFFFFHNNN','EENEFHNNE','HFHEFNNEF'];
+const R={H:['High Synergy','strongly reinforce each other; pursue ambitious goals'],F:['Friend','support each other; steady effort pays off'],N:['Neutral','neither help nor block; your choices set the result'],E:['Enemy','pull in different directions; decide patiently and seek advice']};
+const rate=(a,b)=>R[M[a-1][b-1]];
+const DIR=[,'South-East','North-East','South','North',,'West','North-West','South-West','East'];
+/* [name, digits, 100%, 66%, 33%, 0%] */
+const PL=[
+['Mental Plane','492','Strong memory, reasoning and foresight.','Good intellect; one faculty needs practice.','Thinking leans on a single strength; study builds balance.','Analysis is learned through deliberate habit.'],
+['Emotional Plane','357','Emotionally aware, expressive and spiritually grounded.','Warm, with one area of feeling under-expressed.','Feelings may be guarded; journaling helps.','Emotions can be hard to name; open up gradually.'],
+['Practical Plane','816','Skilled with money, work and material life.','Capable, though consistency may dip.','Practical matters need systems and reminders.','Seek structure or help with everyday logistics.'],
+['Thought Plane','438','Original ideas and careful planning.','Good ideas that need one more step of planning.','Ideas arise but stay unshaped; write them down.','Plan with others and use written steps.'],
+['Will Plane','951','Exceptional determination and persistence.','Solid resolve that can waver under pressure.','Willpower comes in bursts; set small targets.','Build resolve through routine and accountability.'],
+['Action Plane','276','Ideas turn quickly into action.','Active, with occasional delay.','Starting is harder than planning; act on small tasks.','Use deadlines and a partner to get moving.'],
+['Golden Success Plane','456','Golden Raj Yoga: strong potential for prosperity and recognition.','Success is near; strengthen the missing quality.','A seed of success that needs sustained effort.','Success comes through effort more than ease.'],
+['Silver Success Plane','258','Silver Raj Yoga: favourable for property and stable gains.','Good material prospects; patience completes them.','Gains build slowly; save consistently.','Build security through disciplined planning.']];
+let S;
+const dob=$('dob');
+dob.oninput=()=>{const d=dob.value.replace(/\D/g,'').slice(0,8);dob.value=[d.slice(0,2),d.slice(2,4),d.slice(4)].filter(Boolean).join('/')};
+$('pick').onclick=()=>{const c=$('cal'),p=dob.value.split('/');c.max=new Date().toLocaleDateString('en-CA');if(p[2]?.length==4)c.value=p[2]+'-'+p[1]+'-'+p[0];try{c.showPicker()}catch{c.focus();c.click()}};
+$('cal').onchange=e=>{if(e.target.value)dob.value=e.target.value.split('-').reverse().join('/')};
+$('f').onsubmit=e=>{e.preventDefault();
+const name=$('name').value.trim(),pet=$('pet').value.trim(),g=$('gender').value,m=dob.value.match(/^(\d\d)\/(\d\d)\/(\d{4})$/),ok=/^[A-Za-z ]+$/;
+let err='';
+if(!ok.test(name))err='Enter your full name using letters and spaces.';
+else if(pet&&!ok.test(pet))err='Pet name can use only letters and spaces.';
+else if(!m)err='Enter the date of birth as DD/MM/YYYY.';
+else{const[,d,mo,y]=m.map(Number),x=new Date(y,mo-1,d);if(y<1900||x>new Date()||x.getDate()!=d||x.getMonth()!=mo-1)err='That date is not valid. Use a real date from 1900 to today.'}
+if(!err&&!g)err='Select a gender to calculate the Kua number.';
+$('err').textContent=err;$('out').hidden=!!err;if(err)return;
+const day=+m[1],drv=red(day),con=red([...m[1]+m[2]+m[3]].reduce((a,c)=>a+ +c,0)),Y=red(+m[3]);
+let kua=g=='Male'?11-Y:red(4+Y);if(kua==10)kua=1;
+S={name,pet,drv,con,kua,g,base:[...m[1]+m[2]+m[3]].map(Number).filter(Boolean),extra:day>10&&day%10!=0,nc:chal(name),pc:pet?chal(pet):0};
+render();$('out').scrollIntoView({behavior:'smooth'})};
+$('f').onreset=()=>{$('out').hidden=true;$('err').textContent='';$('tog').checked=false;S=null};
+$('tog').onchange=()=>S&&render();
+const tag=(t,c='')=>`<span class="t ${t} ${c}">${t}</span>`;
+const card=(h,b,c='')=>`<div class="glass ${c}"><h3>${h}</h3>${b}</div>`;
+const sec=(h,b)=>`<h2>${h}</h2><div class="cards">${b}</div>`;
+function render(){
+const{drv,con,kua,base,extra,nc,pc,pet}=S,all=$('tog').checked,N=red(nc),PN=pc?red(pc):0,count=Array(10).fill(0);
+[...base,con,kua,...(extra?[drv]:[]),...(all?[N,PN].filter(Boolean):[])].forEach(n=>count[n]++);
+$('grid').innerHTML=[4,9,2,3,5,7,8,1,6].map(n=>{const b=base.filter(x=>x==n).length,off=all?'':'dim';
+return `<div class="glass cell ${count[n]?'on':''}" aria-label="Number ${n}, count ${count[n]}"><div class="num">${count[n]?String(n).repeat(count[n]):n}</div>${b?tag('DOB'):''}${drv==n?tag('D'):''}${con==n?tag('C'):''}${kua==n?tag('K'):''}${N==n?tag('N',off):''}${PN==n?tag('PN',off):''}</div>`}).join('');
+$('legend').innerHTML=['DOB','D','C','K','N',...(pet?['PN']:[])].map(t=>tag(t)).join('')+'<br>D driver, C conductor, K Kua, N name, PN pet name. Faded tags are not counted.';
+const nameCard=(h,c)=>{const n=red(c),a=rate(drv,n),b=rate(con,n);return card(`${h}: ${c} → ${n}`,`<p>${P[n][0]}: ${P[n][1]}.</p><p>With Driver ${drv}: <b>${a[0]}</b><br>With Conductor ${con}: <b>${b[0]}</b></p>`)};
+let h=sec('Core numbers',
+card(`Driver (Mulank): ${drv}`,`<p>Ruled by ${P[drv][0]}. Core traits: ${P[drv][1]}.</p>`)+
+card(`Conductor (Bhagyank): ${con}`,`<p>Ruled by ${P[con][0]}. It shows ${P[con][2]}.</p>`)+
+card(`Kua: ${kua}`,`<p>Lucky direction: ${kua==5?(S.g=='Male'?'North-East':'South-West'):DIR[kua]}. Support energy: ${P[kua][4]}, bringing ${P[kua][1]}.</p>`)+
+nameCard('Name number',nc)+(pc?nameCard('Pet name number',pc):''));
+const r=rate(drv,con);
+h+=sec('Driver and Conductor compatibility',card(`${drv} and ${con}: ${r[0]}`,`<p>${P[drv][0]} and ${P[con][0]} ${r[1]}.</p><p>Life: your ${P[drv][1].split(',')[0]} meets ${P[con][2]}.</p><p>Career fit: ${P[con][3]}.</p>`));
+h+=sec('The 8 planes',PL.map(([t,d,...x],i)=>{const k=[...d].filter(n=>count[n]).length,pc=[0,33,66,100][k];
+return card(t+' ('+[...d].join('-')+')',`<p><b>${k==3?'Activated':k?'Partially Activated':'Not Activated'} (${pc}%)</b></p><div class="bar"><i style="width:${pc}%"></i></div><p>${[...d].map(n=>`${n} ${count[n]?'✓ present':'✗ missing'}`).join(', ')}</p><p>${x[3-k]}</p>`,k==3&&i>5?(i==6?'gold':'silver'):'')}).join(''));
+const nums=[1,2,3,4,5,6,7,8,9],miss=nums.filter(n=>!count[n]),rep=nums.filter(n=>count[n]>1);
+h+=sec('Missing numbers',miss.map(n=>card(`${n}: ${P[n][4]}`,`<p>Impact: ${P[n][5]}.</p><p>Balance: ${P[n][6]}.</p>`)).join('')||card('None missing','<p>All nine numbers are present.</p>'));
+h+=sec('Repeated numbers',rep.map(n=>card(`${n} appears ${count[n]} times`,`<p>${P[n][5+Math.min(count[n],4)]}.</p>`)).join('')||card('No repeats','<p>No number appears more than once.</p>'));
+$('report').innerHTML=`<p class="glass" style="margin-top:20px">Report for <b>${S.name}</b>${pet?' ('+pet+')':''}, born ${dob.value}</p>`+h}
+</script></body></html>
